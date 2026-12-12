@@ -15,7 +15,8 @@ permissions:
   actions: write   # lets each run start the next one
 
 concurrency:
-  group: ps5-watch
+  # test runs get their own group so they never wait behind a 55-minute run
+  group: ps5-watch-${{ (github.event_name == 'workflow_dispatch' && inputs.test) && 'test' || 'loop' }}
   cancel-in-progress: false
 
 jobs:
