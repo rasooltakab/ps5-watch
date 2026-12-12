@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # lets each run start the next one
 
 concurrency:
   group: ps5-watch
@@ -32,6 +33,7 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Check stores
+        id: check
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -48,4 +50,15 @@ jobs:
           git config user.name "ps5-bot"
           git config user.email "ps5-bot@users.noreply.github.com"
           git add state.json
-          git diff --cached --quiet || (git commit -m "update state" && git push)
+          if ! git diff --cached --quiet; then
+            git commit -q -m "update state"
+            git pull -q --rebase -X theirs origin main || true
+            git push -q || echo "state not saved this time"
+          fi
+
+      # GitHub often skips hourly schedules, so each 55-minute run starts the next one.
+      - name: Start next run
+        if: ${{ always() && steps.check.outcome == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.test) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watch.yml --ref main -f test=false

@@ -60,6 +60,8 @@ HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
 }
 
+SOLD_OUT_TEXT = ["scorte attualmente esaurite", "attualmente esaurit", "prodotto esaurito",
+                 "temporaneamente non disponibile"]
 IN_STOCK_WORDS = ["aggiungi al carrello", "add to cart", "acquista ora", "compra ora"]
 # "esaurit" covers esaurito / esaurita / esauriti / esaurite
 # (Sony's page says "Scorte attualmente esaurite" when sold out)
@@ -166,9 +168,16 @@ def check(product):
         return {"status": "error", "detail": f"HTTP {r.status_code}"}
     html = r.text
 
+    # Visible "sold out" text beats hidden page data (Sony's page data can say
+    # InStock while the page itself shows "Scorte attualmente esaurite").
+    visible = re.sub(r"<script.*?</script>|<[^>]+>", " ", html, flags=re.S | re.I).lower()
+    sold_out_text = any(w in visible for w in SOLD_OUT_TEXT)
+
     for parser in (parse_unieuro_title, parse_jsonld, parse_fallback):
         in_stock, price = parser(html)
         if in_stock is not None:
+            if in_stock and sold_out_text and parser is not parse_unieuro_title:
+                return {"status": "out", "price": price, "via": parser.__name__ + "+sold-out-text"}
             return {"status": "in_stock" if in_stock else "out", "price": price,
                     "via": parser.__name__}
     return {"status": "unknown", "detail": "page structure not recognised"}
