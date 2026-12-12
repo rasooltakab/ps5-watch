@@ -61,8 +61,10 @@ HEADERS = {
 }
 
 IN_STOCK_WORDS = ["aggiungi al carrello", "add to cart", "acquista ora", "compra ora"]
-OUT_WORDS = ["non disponibile", "esaurito", "out of stock", "currently unavailable",
-             "al momento non disponibile", "outofstock"]
+# "esaurit" covers esaurito / esaurita / esauriti / esaurite
+# (Sony's page says "Scorte attualmente esaurite" when sold out)
+OUT_WORDS = ["non disponibile", "esaurit", "out of stock", "currently unavailable",
+             "sold out", "torna più tardi", "outofstock"]
 
 
 # ---------------------------------------------------------------- parsing
