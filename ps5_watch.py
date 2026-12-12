@@ -12,7 +12,8 @@ Environment variables:
   MAX_PRICE            optional, default 750 (euro)
 
 Usage:
-  python ps5_watch.py          normal check
+  python ps5_watch.py          one check
+  python ps5_watch.py --loop 55   check every 4 minutes for 55 minutes
   python ps5_watch.py --test   check all stores and send a status report
                                to Telegram (to verify everything works)
 """
@@ -34,6 +35,7 @@ except ImportError:  # fallback, more likely to be blocked
 
 MAX_PRICE = float(os.environ.get("MAX_PRICE", "750"))
 STATE_FILE = Path(__file__).with_name("state.json")
+CHECK_EVERY_SECONDS = 4 * 60  # time between checks inside one run
 
 # Only disc versions. Add or remove links here.
 PRODUCTS = [
@@ -202,8 +204,7 @@ def load_state():
         return {}
 
 
-def main():
-    test_mode = "--test" in sys.argv
+def run_once(test_mode=False):
     state = load_state()
     new_state = {}
     report = []
@@ -215,7 +216,8 @@ def main():
         print(f"[{prod['store']}] {prod['name']}: {res}")
 
         was_good = state.get(prod["url"], False)
-        new_state[prod["url"]] = good
+        # if the site failed this time, keep the previous state (avoids repeat alerts)
+        new_state[prod["url"]] = was_good if res["status"] in ("error", "unknown") else good
 
         if good and not was_good:
             send_telegram(
@@ -236,6 +238,23 @@ def main():
     if test_mode:
         send_telegram("🧪 <b>تست ربات PS5</b> (سقف قیمت: "
                       f"{MAX_PRICE:.0f} €)\n\n" + "\n".join(report))
+
+
+def main():
+    """--test: one check + report.  --loop N: keep checking for N minutes."""
+    if "--test" in sys.argv:
+        run_once(test_mode=True)
+        return
+    minutes = 0
+    if "--loop" in sys.argv:
+        minutes = float(sys.argv[sys.argv.index("--loop") + 1])
+    end = time.time() + minutes * 60
+    while True:
+        print(time.strftime("--- check %H:%M:%S UTC", time.gmtime()))
+        run_once()
+        if time.time() + CHECK_EVERY_SECONDS > end:
+            break
+        time.sleep(CHECK_EVERY_SECONDS)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@ name: PS5 watch
 
 on:
   schedule:
-    - cron: "*/5 * * * *"   # every 5 minutes (GitHub may delay runs a bit)
+    - cron: "0 * * * *"   # starts once an hour; each run checks every 4 minutes
   workflow_dispatch:
     inputs:
       test:
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
 
@@ -40,7 +40,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.test }}" = "true" ]; then
             python ps5_watch.py --test
           else
-            python ps5_watch.py
+            python ps5_watch.py --loop 55
           fi
 
       - name: Save state (so the same alert is not sent twice)
