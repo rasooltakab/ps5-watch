@@ -43,24 +43,11 @@ PRODUCTS = [
     {"store": "PlayStation Direct (Sony)",
      "name": "PS5 Slim con lettore (CFI-2000)",
      "url": "https://direct.playstation.com/it-it/buy-consoles/playstation5-console-model-group-slim"},
-    {"store": "MediaWorld",
-     "name": "Sony PS5 Slim con lettore, Bianco",
-     "url": "https://www.mediaworld.it/it/product/_sony-ps5-playstation-slim-bianco-134579763.html"},
-    {"store": "MediaWorld",
-     "name": "Sony PS5 Disc E-Chassis",
-     "url": "https://www.mediaworld.it/it/product/_sony-ps5-disc-e-chassis-white-528652.html"},
-    {"store": "MediaWorld",
-     "name": "Sony PS5 Disc Slim D-Chassis",
-     "url": "https://www.mediaworld.it/it/product/_sony-ps5-disc-slim-d-chassis-white-215347.html"},
-    {"store": "MediaWorld",
-     "name": "Sony PS5 Disc Slim + 2 DualSense",
-     "url": "https://www.mediaworld.it/it/product/_sony-ps5-disc-2-dualsense-white-551886.html"},
+    # MediaWorld refuses automated checks (HTTP 403), so it is not checked here.
+    # Use MediaWorld's own "avvisami" alert on the product page instead.
     {"store": "Unieuro",
      "name": "Sony PlayStation 5 Slim 1TB (con lettore)",
      "url": "https://www.unieuro.it/online/Console-Playstation-5/Console-PlayStation-5-edizione-gruppo-modello-slim-pidSON1000049741"},
-    {"store": "Unieuro",
-     "name": "Sony PlayStation 5 1TB + 2 DualSense",
-     "url": "https://www.unieuro.it/online/Console-Playstation-5/1000050116-pidSON1000050116"},
 ]
 
 HEADERS = {
