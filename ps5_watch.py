@@ -48,6 +48,9 @@ PRODUCTS = [
     {"store": "Unieuro",
      "name": "Sony PlayStation 5 Slim 1TB (con lettore)",
      "url": "https://www.unieuro.it/online/Console-Playstation-5/Console-PlayStation-5-edizione-gruppo-modello-slim-pidSON1000049741"},
+    {"store": "Unieuro",
+     "name": "Sony PlayStation 5 1TB con lettore + 2 DualSense (bundle)",
+     "url": "https://www.unieuro.it/online/Console-Playstation-5/1000050116-pidSON1000050116"},
 ]
 
 HEADERS = {
