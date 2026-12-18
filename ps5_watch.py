@@ -175,6 +175,9 @@ def check(product):
 
     for parser in (parse_unieuro_title, parse_jsonld, parse_fallback):
         in_stock, price = parser(html)
+        if in_stock and price is None:
+            # "in stock" without a price = page not read reliably -> no alert
+            return {"status": "unknown", "detail": f"{parser.__name__}: in stock but no price"}
         if in_stock is not None:
             if in_stock and sold_out_text and parser is not parse_unieuro_title:
                 return {"status": "out", "price": price, "via": parser.__name__ + "+sold-out-text"}
